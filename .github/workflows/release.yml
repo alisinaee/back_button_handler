@@ -29,4 +29,11 @@ jobs:
           expected="v$(grep '^version:' pubspec.yaml | awk '{print $2}')"
           test "$expected" = "${GITHUB_REF_NAME}" || { echo "Tag ${GITHUB_REF_NAME} does not match $expected"; exit 1; }
       - run: git checkout -- . # Newer Flutter versions edit analysis_options.yaml.
-      - run: dart pub publish --force
+      - name: Publish, unless this version is already there
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          if curl -fsS -o /dev/null "https://pub.dev/api/packages/back_button_handler/versions/$version"; then
+            echo "$version is already on pub.dev"
+          else
+            dart pub publish --force
+          fi

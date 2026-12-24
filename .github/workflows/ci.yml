@@ -152,4 +152,4 @@ jobs:
           xcrun simctl shutdown "$SIM_UDID" || true
           xcrun simctl boot "$SIM_UDID"
           xcrun simctl bootstatus "$SIM_UDID" -b
-          flutter test integration_test/back_test.dart -d "$SIM_UDID"
+          flutter test integration_test/back_test.dart -d "$SIM_UDID" --verbose
