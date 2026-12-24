@@ -275,8 +275,12 @@ class BackupPage extends StatefulWidget {
 }
 
 class _BackupPageState extends State<BackupPage> with SingleTickerProviderStateMixin {
-  late final _progress = AnimationController(vsync: this, duration: const Duration(seconds: 6))
-    ..addStatusListener((_) => setState(() {}));
+  late final _progress = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 6),
+    // This is work, not decoration: it takes as long when animations are off.
+    animationBehavior: AnimationBehavior.preserve,
+  )..addStatusListener((_) => setState(() {}));
 
   @override
   void dispose() {

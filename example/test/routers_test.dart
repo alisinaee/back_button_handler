@@ -132,6 +132,25 @@ void main() {
     });
   }
 
+  testWidgets('a backup takes its time when animations are off', (tester) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
+      disableAnimations: true,
+    );
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await tester.pumpWidget(apps['go_router']!);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Back up notes'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Start backup'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 3));
+    expect(find.text('Saving your notes. Back does nothing now.'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.text('Backup done. Back works again.'), findsOneWidget);
+  });
+
   testWidgets('the wide layout explains the last back', (tester) async {
     tester.view
       ..physicalSize = const Size(1280, 800)
