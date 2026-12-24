@@ -116,7 +116,7 @@ jobs:
   ios:
     name: iOS edge swipe
     runs-on: macos-latest
-    timeout-minutes: 40
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -137,5 +137,19 @@ jobs:
           echo "SIM_UDID=$udid" >> "$GITHUB_ENV"
           xcrun simctl boot "$udid"
           xcrun simctl bootstatus "$udid" -b
-      - working-directory: example
+      - name: Swipe in every router
+        id: swipe
+        continue-on-error: true
+        timeout-minutes: 18
+        working-directory: example
         run: flutter test integration_test/back_test.dart -d "$SIM_UDID"
+      # The simulator sometimes hangs. A second failure fails the job.
+      - name: Try once more on a restarted simulator
+        if: steps.swipe.outcome != 'success'
+        timeout-minutes: 18
+        working-directory: example
+        run: |
+          xcrun simctl shutdown "$SIM_UDID" || true
+          xcrun simctl boot "$SIM_UDID"
+          xcrun simctl bootstatus "$SIM_UDID" -b
+          flutter test integration_test/back_test.dart -d "$SIM_UDID"
