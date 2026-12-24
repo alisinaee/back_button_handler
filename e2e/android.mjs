@@ -57,34 +57,38 @@ adb('shell', 'am', 'force-stop', app);
 adb('shell', 'am', 'start', '-W', '-n', `${app}/.MainActivity`);
 
 try {
-  await find('Go back in any way you like');
+  await find('Book list');
 
-  await tap('Blocked');
-  await find('Work is done');
+  await tap('Settings');
+  await tap('Back up notes');
+  await tap('Start backup');
   await back();
   await back();
-  await find('Work is done');
-  console.log('ok    stays on a blocked page');
-  await tap('Work is done');
+  await find('Backup done');
+  console.log('ok    stays while the backup runs');
   await back();
+  await find('Back up notes');
+  await back();
+  await find('Book list');
+  console.log('ok    leaves the page, then the tab');
 
-  await tap('Details');
-  await tap('Open dialog');
-  await find('A dialog');
+  await tap('Trip to Lisbon');
+  await tap('Share');
+  await find('Copy link');
   await back();
-  await find('Edit form');
-  console.log('ok    closes a dialog first');
+  await find('Edit');
+  console.log('ok    closes a sheet first');
 
-  await tap('Edit form');
-  await tap('I changed something');
+  await tap('Edit');
+  await tap('Pin this note');
   await back();
   await find('Discard changes?');
   await tap('Discard');
-  await find('Edit form');
-  console.log('ok    asks before it leaves a changed form');
+  await find('Edit');
+  console.log('ok    asks before it leaves a changed note');
 
   await back();
-  await find('Go back in any way you like');
+  await find('Book list');
   await back();
   await sleep(2500); // Longer than the window for the second back.
   await back();

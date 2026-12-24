@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../pages.dart';
+import '../app/pages.dart';
+import '../app/shell.dart';
 
 void _open(BuildContext context, String path) => Navigator.of(context).pushNamed(path);
 

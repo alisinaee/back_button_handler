@@ -1,7 +1,9 @@
 import 'package:beamer/beamer.dart';
 import 'package:flutter/material.dart';
 
-import '../pages.dart';
+import '../app/notes.dart';
+import '../app/pages.dart';
+import '../app/shell.dart';
 
 void _open(BuildContext context, String path) => context.beamToNamed(path);
 
@@ -21,9 +23,11 @@ class _BeamerAppState extends State<BeamerApp> {
     locationBuilder: RoutesLocationBuilder(
       routes: {
         '/': (_, __, ___) => _page('/'),
-        '/details': (_, __, ___) => _page('/details'),
-        '/details/form': (_, __, ___) => _page('/details/form'),
-        '/blocked': (_, __, ___) => _page('/blocked'),
+        for (final note in Note.values) ...{
+          note.path: (_, __, ___) => _page(note.path),
+          note.editPath: (_, __, ___) => _page(note.editPath),
+        },
+        '/backup': (_, __, ___) => _page('/backup'),
       },
     ).call,
   );

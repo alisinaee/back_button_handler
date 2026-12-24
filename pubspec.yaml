@@ -1,8 +1,8 @@
 name: back_button_handler
 description: >-
-  Handle the back button the same way on Android, iOS and web. One rule for
-  Android back, iOS swipe back and the browser back button, with any router.
-version: 0.1.0
+  Handle the back button the same way on Android, iOS, web and desktop. One rule
+  for system back, iOS swipe back and browser back, with any router.
+version: 0.2.0
 repository: https://github.com/alisinaee/back_button_handler
 issue_tracker: https://github.com/alisinaee/back_button_handler/issues
 documentation: https://github.com/alisinaee/back_button_handler/tree/main/doc
@@ -14,12 +14,12 @@ topics:
   - popscope
 
 screenshots:
-  - description: Back on a changed form asks before it leaves.
+  - description: Browser back follows four rules, one after the other.
+    path: screenshots/demo.gif
+  - description: Back on a changed note asks before it leaves.
     path: screenshots/confirm.png
   - description: Back on the first page asks for a second back.
     path: screenshots/exit.png
-  - description: The demo, the same in five routers.
-    path: screenshots/home.png
 
 platforms:
   android:

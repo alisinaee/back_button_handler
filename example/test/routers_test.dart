@@ -1,8 +1,9 @@
 import 'dart:async';
 
 import 'package:back_button_handler/back_button_handler.dart';
-import 'package:back_button_handler_example/main.dart';
+import 'package:back_button_handler_example/app/router_choice.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -22,7 +23,11 @@ void main() {
     );
   });
 
-  final platforms = TargetPlatformVariant({TargetPlatform.android, TargetPlatform.iOS});
+  final platforms = TargetPlatformVariant({
+    TargetPlatform.android,
+    TargetPlatform.iOS,
+    TargetPlatform.macOS,
+  });
 
   for (final MapEntry(key: name, value: app) in apps.entries) {
     group(name, () {
@@ -38,67 +43,107 @@ void main() {
 
       void isOn(String title) => expect(find.text(title), findsWidgets, reason: 'page $title');
 
-      testWidgets('goes back page by page, then exits on the second back', (tester) async {
+      Future<void> start(WidgetTester tester) async {
         await tester.pumpWidget(app);
         await tester.pumpAndSettle();
-        await tap(tester, 'Details');
-        await tap(tester, 'Edit form');
-        isOn('Form');
+        isOn('Book list');
+      }
+
+      testWidgets('goes back page by page, then exits on the second back', (tester) async {
+        await start(tester);
+        await tap(tester, 'Trip to Lisbon');
+        await tap(tester, 'Edit');
+        isOn('Pin this note');
         await back(tester);
-        isOn('Edit form');
+        isOn('Edit');
         await back(tester);
-        isOn('Home');
+        isOn('Book list');
         expect(exits, 0);
 
+        final canLeave = defaultTargetPlatform == TargetPlatform.android;
         unawaited(BackButtonHandler.back());
         await tester.pump(const Duration(milliseconds: 100));
-        isOn('Press back again to exit');
+        expect(find.text('Press back again to exit'), canLeave ? findsOneWidget : findsNothing);
         expect(exits, 0);
         unawaited(BackButtonHandler.back());
         await tester.pump();
-        expect(exits, defaultTargetPlatform == TargetPlatform.iOS ? 0 : 1);
+        expect(exits, canLeave ? 1 : 0);
         await tester.pumpAndSettle();
       }, variant: platforms);
 
-      testWidgets('a dialog closes first', (tester) async {
-        await tester.pumpWidget(app);
+      testWidgets('a sheet closes first', (tester) async {
+        await start(tester);
+        await tap(tester, 'Trip to Lisbon');
+        await tester.tap(find.byTooltip('Share'));
         await tester.pumpAndSettle();
-        await tap(tester, 'Details');
-        await tap(tester, 'Open dialog');
-        isOn('A dialog');
+        isOn('Copy link');
         await back(tester);
-        expect(find.text('A dialog'), findsNothing);
-        isOn('Edit form');
+        expect(find.text('Copy link'), findsNothing);
+        isOn('Edit');
       }, variant: platforms);
 
-      testWidgets('a changed form asks first', (tester) async {
-        await tester.pumpWidget(app);
+      testWidgets('a changed note asks first', (tester) async {
+        await start(tester);
+        await tap(tester, 'Trip to Lisbon');
+        await tap(tester, 'Edit');
+        await tester.enterText(find.byType(TextField), 'New text');
         await tester.pumpAndSettle();
-        await tap(tester, 'Details');
-        await tap(tester, 'Edit form');
-        await tap(tester, 'I changed something');
         await back(tester);
         isOn('Discard changes?');
         await tap(tester, 'Keep editing');
-        isOn('Form');
+        isOn('Pin this note');
         await back(tester);
         await tap(tester, 'Discard');
-        isOn('Edit form');
-        expect(find.text('I changed something'), findsNothing);
+        isOn('Edit');
+        expect(find.text('Pin this note'), findsNothing);
       }, variant: platforms);
 
-      testWidgets('a blocked page stays until it is done', (tester) async {
-        await tester.pumpWidget(app);
+      testWidgets('a running backup blocks back, then the tab follows', (tester) async {
+        await start(tester);
+        await tap(tester, 'Settings');
+        await tap(tester, 'Back up notes');
+        await tester.tap(find.text('Start backup'));
+        await tester.pump();
+        for (var i = 0; i < 3; i++) {
+          unawaited(BackButtonHandler.back());
+          await tester.pump(const Duration(milliseconds: 500));
+        }
+        isOn('Saving your notes. Back does nothing now.');
         await tester.pumpAndSettle();
-        await tap(tester, 'Blocked');
+        isOn('Backup done. Back works again.');
         await back(tester);
+        isOn('Back up notes');
         await back(tester);
-        isOn('Work is done');
-        await tap(tester, 'Work is done');
+        isOn('Book list');
+        expect(exits, 0);
+      }, variant: platforms);
+
+      testWidgets('an open search closes first', (tester) async {
+        await start(tester);
+        await tester.tap(find.byTooltip('Search'));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byType(TextField), 'trip');
+        await tester.pumpAndSettle();
+        expect(find.text('Book list'), findsNothing);
         await back(tester);
-        isOn('Home');
+        isOn('Book list');
         expect(exits, 0);
       }, variant: platforms);
     });
   }
+
+  testWidgets('the wide layout explains the last back', (tester) async {
+    tester.view
+      ..physicalSize = const Size(1280, 800)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(apps['go_router']!);
+    await tester.pumpAndSettle();
+    expect(find.text('There is a page behind'), findsOneWidget);
+    await tester.tap(find.text('Trip to Lisbon'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Do the same from code'));
+    await tester.pumpAndSettle();
+    expect(find.text('Went to the page behind'), findsOneWidget);
+  });
 }

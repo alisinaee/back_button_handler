@@ -1,20 +1,22 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 
-import '../pages.dart';
+import '../app/notes.dart';
+import '../app/pages.dart';
+import '../app/shell.dart';
 
 void _open(BuildContext context, String path) => context.router.pushPath(path);
 
 // Written by hand to keep code generation out of the example.
-PageInfo _info(String name, String path) => PageInfo(name, builder: (_) => pageFor(path, _open));
+AutoRoute _route(String path) =>
+    AutoRoute(path: path, page: PageInfo('Page $path', builder: (_) => pageFor(path, _open)));
 
 class _AppRouter extends RootStackRouter {
   @override
   List<AutoRoute> get routes => [
-        AutoRoute(path: '/', page: _info('HomeRoute', '/'), initial: true),
-        AutoRoute(path: '/details', page: _info('DetailsRoute', '/details')),
-        AutoRoute(path: '/details/form', page: _info('FormRoute', '/details/form')),
-        AutoRoute(path: '/blocked', page: _info('BlockedRoute', '/blocked')),
+        _route('/'),
+        for (final note in Note.values) ...[_route(note.path), _route(note.editPath)],
+        _route('/backup'),
       ];
 }
 

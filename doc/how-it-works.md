@@ -8,6 +8,7 @@ Android tells Flutter about back with one message, `popRoute`. Every router and 
 Android back ──────────────────────┐
 iOS edge swipe (when needed) ──────┤
 Browser back ──────────────────────┼──> popRoute ──> router ──> BackScope / pop
+Desktop mouse button and keys ─────┤                    │
 BackButtonHandler.back() ──────────┘                    └─ nothing to do ──> atRoot
 ```
 
@@ -22,6 +23,10 @@ On the first page, Android closes the app without asking Flutter, unless Flutter
 ## iOS
 
 Flutter turns its back swipe off on a page that cannot simply pop. `BackScope` adds a swipe for exactly that case, with the same start area and the same distance. All other pages keep Flutter's own animated swipe. The page does not follow the finger when `onBack` runs.
+
+## Desktop
+
+Desktop systems have no back message, so the package listens to the back button of the mouse and the usual back keys. It listens around the app, so a shortcut of your own page for the same key is used first.
 
 ## Web
 

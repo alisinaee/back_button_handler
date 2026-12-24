@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../pages.dart';
+import '../app/notes.dart';
+import '../app/pages.dart';
+import '../app/shell.dart';
 
 void _open(BuildContext context, String path) => context.go(path);
 
-Widget _page(BuildContext _, GoRouterState state) => pageFor(state.uri.path, _open);
+// Not state.uri: that is the address of the top page, also for the pages behind.
+Widget _page(BuildContext _, GoRouterState state) => pageFor(state.matchedLocation, _open);
 
 /// The demo with go_router.
 class GoRouterApp extends StatefulWidget {
@@ -22,12 +25,13 @@ class _GoRouterAppState extends State<GoRouterApp> {
         path: '/',
         builder: _page,
         routes: [
-          GoRoute(
-            path: 'details',
-            builder: _page,
-            routes: [GoRoute(path: 'form', builder: _page)],
-          ),
-          GoRoute(path: 'blocked', builder: _page),
+          for (final note in Note.values)
+            GoRoute(
+              path: note.name,
+              builder: _page,
+              routes: [GoRoute(path: 'edit', builder: _page)],
+            ),
+          GoRoute(path: 'backup', builder: _page),
         ],
       ),
     ],

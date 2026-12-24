@@ -114,64 +114,70 @@ class App {
 const opensDeepLinkAsRoot = (app) => app.router === 'getx';
 const exitHint = 'Press back again to exit';
 
-const home = 'Go back in any way you like';
-const details = 'Edit form';
-const form = 'I changed something';
+// One text that only this page has.
+const home = 'Book list';
+const note = 'Share';
+const edit = 'Pin this note';
 
 const scenarios = {
   'goes back page by page and keeps the address right': async (app) => {
     await app.open('/');
     await app.sees(home);
-    await app.tap('Details');
-    await app.sees(details);
-    await app.isAt('/details');
-    await app.tap(details);
-    await app.sees(form);
-    await app.isAt('/details/form');
+    await app.tap('Trip to Lisbon');
+    await app.sees(note);
+    await app.isAt('/trip');
+    await app.tap('Edit');
+    await app.sees(edit);
+    await app.isAt('/trip/edit');
     await app.back();
-    await app.sees(details);
-    await app.isAt('/details');
+    await app.sees(note);
+    await app.isAt('/trip');
     await app.back();
     await app.sees(home);
     await app.isAt('/');
   },
-  'closes a dialog first': async (app) => {
+  'closes a sheet first': async (app) => {
     await app.open('/');
-    await app.tap('Details');
-    await app.tap('Open dialog');
-    await app.sees('A dialog');
+    await app.tap('Trip to Lisbon');
+    await app.tap(note);
+    await app.sees('Copy link');
     await app.back();
-    await app.sees('A dialog', { gone: true });
-    await app.sees(details);
+    await app.sees('Copy link', { gone: true });
+    await app.sees(note);
+    await app.isAt('/trip');
   },
-  'asks before it leaves a changed form': async (app) => {
+  'asks before it leaves a changed note': async (app) => {
     await app.open('/');
-    await app.tap('Details');
-    await app.tap(details);
-    await app.tap(form);
+    await app.tap('Trip to Lisbon');
+    await app.tap('Edit');
+    await app.tap(edit);
     await app.back();
     await app.sees('Discard changes?');
     await app.tap('Keep editing');
-    await app.sees(form);
-    await app.isAt('/details/form');
+    await app.sees(edit);
+    await app.isAt('/trip/edit');
     await app.back();
     await app.tap('Discard');
-    await app.sees(details);
+    await app.sees(note);
   },
-  'stays on a blocked page, however often': async (app) => {
+  'stays while the backup runs, then leaves the page and the tab': async (app) => {
     await app.open('/');
-    await app.tap('Blocked');
-    await app.sees('Work is done');
+    await app.tap('Settings');
+    await app.tap('Back up notes');
+    await app.tap('Start backup');
+    await app.sees('Saving your notes');
     for (let i = 0; i < 4; i++) await app.back();
-    await app.sees('Work is done');
-    await app.isAt('/blocked');
-    await app.tap('Work is done');
+    await app.sees('Saving your notes');
+    await app.isAt('/backup');
+    await app.sees('Backup done');
+    await app.back();
+    await app.sees('Back up notes');
     await app.back();
     await app.sees(home);
   },
   'leaves the site on the second back': async (app) => {
     await app.open('/');
-    await app.tap('Details');
+    await app.tap('Trip to Lisbon');
     await app.back();
     await app.sees(home);
     await app.back();
@@ -181,31 +187,31 @@ const scenarios = {
   },
   'works after a refresh': async (app) => {
     await app.open('/');
-    await app.tap('Details');
-    await app.sees(details);
-    await app.isAt('/details');
+    await app.tap('Trip to Lisbon');
+    await app.sees(note);
+    await app.isAt('/trip');
     const entries = await app.page.evaluate(() => history.length);
     for (let i = 0; i < 2; i++) {
       await app.page.reload();
       await app.ready();
-      await app.sees(details);
+      await app.sees(note);
     }
     if ((await app.page.evaluate(() => history.length)) !== entries) throw new Error('entries were added');
     await app.back();
     await app.sees(opensDeepLinkAsRoot(app) ? exitHint : home);
   },
   'works from a deep link': async (app) => {
-    await app.open('/details/form');
-    await app.sees(form);
+    await app.open('/trip/edit');
+    await app.sees(edit);
     await app.back();
     if (opensDeepLinkAsRoot(app)) return app.sees(exitHint);
-    await app.sees(details);
+    await app.sees(note);
     await app.back();
     await app.sees(home);
   },
   'works again after leaving and coming back': async (app) => {
     await app.open('/');
-    await app.tap('Details');
+    await app.tap('Trip to Lisbon');
     await app.back();
     await app.sees(home);
     await app.back();
@@ -215,8 +221,8 @@ const scenarios = {
     await app.page.waitForTimeout(500);
     if (!(await app.text()).trim()) await app.ready();
     await app.sees(home);
-    await app.tap('Details');
-    await app.sees(details);
+    await app.tap('Trip to Lisbon');
+    await app.sees(note);
     await app.back();
     await app.sees(home);
   },
@@ -225,11 +231,25 @@ if (!pathUrls) {
   scenarios['opens a typed address'] = async (app) => {
     await app.open('/');
     await app.sees(home);
-    await app.page.evaluate(() => { location.hash = '/blocked'; });
-    await app.sees('Work is done');
-    await app.isAt('/blocked');
+    await app.page.evaluate(() => { location.hash = '/trip'; });
+    await app.sees(note);
+    await app.isAt('/trip');
+  };
+  scenarios['the panel explains back and changes the router'] = async (app) => {
+    await app.page.setViewportSize({ width: 1280, height: 800 });
+    await app.open('/');
+    await app.sees('There is a page behind');
+    await app.tap('Trip to Lisbon');
     await app.back();
-    await app.sees('Work is done');
+    await app.sees('Went to the page behind');
+    const other = app.router === 'beamer' ? 'getx' : 'beamer';
+    await app.tap(other === 'getx' ? 'GetX' : 'Beamer');
+    await app.page.waitForURL(`${origin}/?router=${other}*`, { timeout: 5000 });
+    await app.ready();
+    await app.sees(home);
+    await app.tap('Trip to Lisbon');
+    await app.back();
+    await app.sees('Went to the page behind');
   };
 }
 
@@ -244,7 +264,7 @@ const failed = [];
 
 async function worker() {
   for (let job = jobs.shift(); job; job = jobs.shift()) {
-    const context = await browser.newContext();
+    const context = await browser.newContext({ viewport: { width: 420, height: 800 } });
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));

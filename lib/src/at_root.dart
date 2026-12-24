@@ -2,7 +2,7 @@
 enum AtRoot {
   /// Leaves the app: closes it on Android, leaves the site on web.
   ///
-  /// Does nothing on iOS, where an app must not close itself.
+  /// Does nothing on iOS, where an app must not close itself, and on desktop.
   exit,
 
   /// Does nothing. The user stays on the first page.
@@ -10,7 +10,7 @@ enum AtRoot {
 
   /// Leaves the app only when back is used twice in a short time.
   ///
-  /// Does nothing on iOS, where an app must not close itself.
+  /// Does nothing on iOS, where an app must not close itself, and on desktop.
   doubleBackToExit,
 }
 

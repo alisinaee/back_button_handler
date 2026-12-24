@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../pages.dart';
+import '../app/notes.dart';
+import '../app/pages.dart';
+import '../app/shell.dart';
 
 void _open(BuildContext _, String path) => Get.toNamed<void>(path);
 
@@ -18,7 +20,11 @@ class GetXApp extends StatelessWidget {
       theme: demoTheme(Brightness.light),
       darkTheme: demoTheme(Brightness.dark),
       initialRoute: '/',
-      getPages: [_page('/'), _page('/details'), _page('/details/form'), _page('/blocked')],
+      getPages: [
+        _page('/'),
+        for (final note in Note.values) ...[_page(note.path), _page(note.editPath)],
+        _page('/backup'),
+      ],
       builder: withBackButtonHandler,
     );
   }

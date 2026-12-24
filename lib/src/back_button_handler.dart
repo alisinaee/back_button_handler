@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
 
 import 'at_root.dart';
+import 'desktop_back.dart';
 import 'system_back.dart';
 import 'web/web_back.dart';
 
@@ -35,6 +36,7 @@ class BackButtonHandler extends StatefulWidget {
     this.doubleBackWindow = const Duration(seconds: 2),
     this.onFirstBackAtRoot,
     this.onExit,
+    this.desktopBack = true,
     required this.child,
   });
 
@@ -46,14 +48,21 @@ class BackButtonHandler extends StatefulWidget {
 
   /// Called on the first back of [AtRoot.doubleBackToExit].
   ///
-  /// Show a message such as "Press back again to exit" here.
+  /// Show a message such as "Press back again to exit" here. It is not called
+  /// where back cannot leave the app: on iOS and desktop without [onExit].
   final ValueChanged<BuildContext>? onFirstBackAtRoot;
 
   /// Called instead of leaving the app, for example to tell the native app that
   /// hosts your web page to close it.
   ///
-  /// It is called on iOS too, where leaving otherwise does nothing.
+  /// It is called on iOS and desktop too, where leaving otherwise does nothing.
   final VoidCallback? onExit;
+
+  /// Whether a desktop app goes back with the back button of the mouse, and with
+  /// Command+[ on macOS or Alt+Left on Windows and Linux.
+  ///
+  /// Shortcuts of your own pages for the same keys are used first.
+  final bool desktopBack;
 
   /// The app, from the `builder`.
   final Widget child;
@@ -135,8 +144,16 @@ class _BackButtonHandlerState extends State<BackButtonHandler> with WidgetsBindi
     if (state == AppLifecycleState.resumed) restoreWebBack();
   }
 
+  /// Apps on iOS must not close themselves, and nobody expects back to close a
+  /// desktop app.
+  bool get _canLeave =>
+      widget.onExit != null ||
+      kIsWeb ||
+      !(isDesktopApp || defaultTargetPlatform == TargetPlatform.iOS);
+
   @override
   Future<bool> didPopRoute() {
+    if (!_canLeave) return SynchronousFuture(true);
     final result = _decider.decide(
       widget.atRoot,
       window: widget.doubleBackWindow,
@@ -159,7 +176,7 @@ class _BackButtonHandlerState extends State<BackButtonHandler> with WidgetsBindi
       onExit();
     } else if (kIsWeb) {
       if (!leaveSite()) unawaited(SystemNavigator.pop());
-    } else if (defaultTargetPlatform != TargetPlatform.iOS) {
+    } else {
       unawaited(SystemNavigator.pop());
     }
   }
@@ -168,7 +185,7 @@ class _BackButtonHandlerState extends State<BackButtonHandler> with WidgetsBindi
   Widget build(BuildContext context) {
     return NotificationListener<NavigationNotification>(
       onNotification: _onNavigation,
-      child: widget.child,
+      child: widget.desktopBack && isDesktopApp ? DesktopBack(child: widget.child) : widget.child,
     );
   }
 }
