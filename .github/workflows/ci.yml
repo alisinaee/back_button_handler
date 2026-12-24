@@ -32,7 +32,9 @@ jobs:
         working-directory: example
         run: flutter test
       - name: Publish dry run
-        run: dart pub publish --dry-run
+        run: |
+          git checkout -- . # Newer Flutter versions edit analysis_options.yaml.
+          dart pub publish --dry-run
       - name: pub.dev score
         run: |
           dart pub global activate pana

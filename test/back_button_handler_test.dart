@@ -1,3 +1,7 @@
+// package:flutter/material.dart is deprecated in new Flutter versions, but
+// Flutter 3.27 has no replacement.
+// ignore_for_file: deprecated_member_use
+
 import 'dart:async';
 
 import 'package:back_button_handler/back_button_handler.dart';
