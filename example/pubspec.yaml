@@ -1,6 +1,7 @@
 name: back_button_handler_example
 description: The same app in five routers, with one back behavior.
 publish_to: none
+version: 1.0.0+1
 
 environment:
   sdk: ^3.6.0
