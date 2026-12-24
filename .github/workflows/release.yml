@@ -1,0 +1,31 @@
+name: Release
+
+# Push a tag like v0.1.1 to publish that version. The package must first be
+# published once by hand and then set to "Automated publishing" on its pub.dev
+# admin page, with tag pattern v{{version}} and environment pub.dev.
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+*'
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: pub.dev
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: flutter pub get
+      - name: Tag matches the version
+        run: |
+          expected="v$(grep '^version:' pubspec.yaml | awk '{print $2}')"
+          test "$expected" = "${GITHUB_REF_NAME}" || { echo "Tag ${GITHUB_REF_NAME} does not match $expected"; exit 1; }
+      - run: dart pub publish --force

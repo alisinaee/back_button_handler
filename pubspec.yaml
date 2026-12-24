@@ -1,0 +1,45 @@
+name: back_button_handler
+description: >-
+  Handle the back button the same way on Android, iOS and web. One rule for
+  Android back, iOS swipe back and the browser back button, with any router.
+version: 0.1.0
+repository: https://github.com/alisinaee/back_button_handler
+issue_tracker: https://github.com/alisinaee/back_button_handler/issues
+documentation: https://github.com/alisinaee/back_button_handler/tree/main/doc
+topics:
+  - back-button
+  - navigation
+  - router
+  - web
+  - popscope
+
+screenshots:
+  - description: Back on a changed form asks before it leaves.
+    path: screenshots/confirm.png
+  - description: Back on the first page asks for a second back.
+    path: screenshots/exit.png
+  - description: The demo, the same in five routers.
+    path: screenshots/home.png
+
+platforms:
+  android:
+  ios:
+  linux:
+  macos:
+  web:
+  windows:
+
+environment:
+  sdk: ^3.6.0
+  flutter: '>=3.27.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_web_plugins:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_lints: '>=5.0.0 <7.0.0'
+  flutter_test:
+    sdk: flutter

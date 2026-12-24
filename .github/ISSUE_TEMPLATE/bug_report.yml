@@ -1,0 +1,36 @@
+name: Bug report
+description: Back does not do what the documentation says.
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Package version
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      multiple: true
+      options: [Android, iOS, Web, macOS, Windows, Linux]
+    validations:
+      required: true
+  - type: input
+    id: router
+    attributes:
+      label: Router and its version
+      description: For web, also the browser
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: flutter
+    attributes:
+      label: Output of `flutter --version`
+      render: text
