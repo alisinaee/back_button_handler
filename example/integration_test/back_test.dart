@@ -10,6 +10,9 @@ import 'package:integration_test/integration_test.dart';
 /// `passed`, or what failed. `e2e/ios.sh` waits for that file.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  // The simulator turns accessibility on shortly after the start. In the middle
+  // of a test, that would count as a semantics handle the test did not dispose.
+  binding.platformDispatcher.onSemanticsEnabledChanged = null;
   var finished = 0;
   tearDownAll(() {
     final failures = binding.failureMethodsDetails.map((f) => '${f.methodName}: ${f.details}');
