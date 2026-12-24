@@ -37,6 +37,7 @@ jobs:
           dart pub publish --dry-run
       - name: pub.dev score
         run: |
+          sudo apt-get update -q && sudo apt-get install -yq webp # For the screenshots.
           dart pub global activate pana
           dart pub global run pana --no-warning --exit-code-threshold 0 .
 
