@@ -49,6 +49,7 @@
 - [Test your back behavior](#test-your-back-behavior)
 - [Troubleshooting](#troubleshooting)
 - [What is tested](#what-is-tested)
+- [Read more](#read-more)
 
 ## Quick start
 
@@ -236,6 +237,11 @@ The same scenarios run in all five routers, and the results must match:
 - The oldest supported Flutter (3.27) and the newest.
 
 Not tested yet: Safari on a real iPhone.
+
+## Read more
+
+- [Article: back is four different things in Flutter](https://dev.to/alisinaee/back-is-four-different-things-in-flutter-52o4)
+- [LinkedIn post with pictures](https://www.linkedin.com/posts/alisinaee_flutter-dart-opensource-activity-7544656217629945856-6EHa), in Persian and English
 
 ## Contributing and license
 
