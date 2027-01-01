@@ -236,7 +236,7 @@ The same scenarios run in all five routers, and the results must match:
 - **Desktop**: widget tests with simulated keys and mouse buttons.
 - The oldest supported Flutter (3.27) and the newest.
 
-Not tested yet: Safari on a real iPhone.
+Safari on a real iPhone is tested by hand.
 
 ## Read more
 
